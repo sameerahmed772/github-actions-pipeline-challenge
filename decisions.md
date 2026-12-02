@@ -1,8 +1,8 @@
 # CI/CD Pipeline Design Decisions
 
-## 1. Project and assumptions
+## 1. Project and Assumptions
 
-The example application is an online booking platform with a React + TypeScript frontend, a Node.js + TypeScript backend, PostgreSQL, npm, Jest, ESLint, Prettier, and Docker.
+The example application is an online booking platform with a React and TypeScript frontend, a Node.js and TypeScript backend, PostgreSQL, npm, Jest, ESLint, Prettier, and Docker.
 
 The implementation makes these assumptions:
 
@@ -13,7 +13,7 @@ The implementation makes these assumptions:
 - Docker images are built for the frontend and backend.
 - Deployment is simulated with an `echo` command, which is permitted by the assignment. No cloud account or deployment credentials are required.
 
-## 2. Workflow triggers
+## 2. Workflow Triggers
 
 The workflow runs when:
 
@@ -24,22 +24,20 @@ This gives developers feedback while they work on a branch and checks proposed c
 
 The deploy job has an additional condition: it only runs for a push event to `main`. Therefore, a feature-branch push or pull-request run performs CI checks but does not deploy.
 
-## 3. Jobs and parallel execution
+## 3. Jobs and Parallel Execution
 
 The workflow has four jobs:
 
-| Job | Main responsibility | Depends on |
-|---|---|---|
-| `lint` | Run ESLint and Prettier checks | None |
-| `test` | Run Jest tests against PostgreSQL | None |
-| `build` | Build the frontend and backend and build both Docker images | None |
-| `deploy` | Run the simulated deployment | `lint`, `test`, and `build` |
+- **`lint`:** Runs ESLint and Prettier checks. It has no job dependencies.
+- **`test`:** Runs Jest tests against PostgreSQL. It has no job dependencies.
+- **`build`:** Builds the frontend and backend and builds both Docker images. It has no job dependencies.
+- **`deploy`:** Runs the simulated deployment. It depends on `lint`, `test`, and `build`.
 
 The `lint`, `test`, and `build` jobs do not depend on one another, so GitHub Actions can run them in parallel on separate runners. They check different things and do not need each other's output.
 
 The `deploy` job uses `needs: [lint, test, build]`. This makes deployment wait until all three CI jobs have completed successfully. If one fails, deployment is skipped.
 
-## 4. Dependency installation and caching
+## 4. Dependency Installation and Caching
 
 Each job checks out the repository and runs `npm ci`. GitHub-hosted jobs run on separate, temporary runners, so they do not share an installed `node_modules` directory. Installing dependencies in each job keeps the jobs independent and reproducible.
 
@@ -47,7 +45,7 @@ The workflow uses `actions/setup-node` with `cache: npm`. This caches npm's down
 
 This cache does not share the installed `node_modules` directory between jobs. The Dockerfiles also run `npm ci` inside their build stages.
 
-## 5. Build outputs and artifacts
+## 5. Build Outputs and Artifacts
 
 The build job compiles the React frontend and TypeScript backend, then builds the `booking-frontend` and `booking-backend` Docker images.
 
@@ -55,13 +53,13 @@ For this assignment, the deploy job only prints a successful simulated-deploymen
 
 For a real deployment, the build job should tag the images with the commit SHA, push them to a container registry (for example, GitHub Container Registry), and the deploy job should pull that exact image version. This avoids rebuilding different code during deployment and makes rollback easier.
 
-## 6. PostgreSQL testing
+## 6. PostgreSQL Testing
 
 The test job starts a PostgreSQL 16 service container with a dedicated test database and user. A `pg_isready` health check makes the database readiness explicit. The job sets `DATABASE_URL` to connect the backend tests to that service.
 
 The database credentials in this workflow are test-only values for an ephemeral database. They are not production credentials. A production database password must never be committed to the repository; it should be stored as a protected GitHub Environment secret or in the cloud secret manager.
 
-## 7. Failure handling
+## 7. Failure Handling
 
 The workflow treats lint, formatting, test, and build failures as blockers:
 
@@ -72,7 +70,7 @@ The workflow treats lint, formatting, test, and build failures as blockers:
 
 The workflow also uses a concurrency group based on the workflow and Git reference, with `cancel-in-progress: true`. When a newer run starts for the same reference, an older in-progress run can be cancelled. This avoids spending runner time on outdated commits. Different branches have different references and do not cancel each other's runs.
 
-## 8. Deployment and production protection
+## 8. Deployment and Production Protection
 
 Deployment is kept as a separate job in the same workflow because it depends on successful CI but has a different purpose and stricter trigger. It runs only after a push to `main` and after all three CI jobs pass.
 
@@ -80,7 +78,7 @@ The job declares the GitHub Environment `production`. To require human approval,
 
 The current deployment step is intentionally simulated. A real deployment would use environment-scoped secrets, least-privilege permissions, immutable image tags, a health check, and a rollback strategy.
 
-## 9. Design trade-offs
+## 9. Design Trade-offs
 
 This design is easy to understand and demonstrates parallel execution, dependencies, caching, automated tests, Docker builds, and a gated deployment. It uses separate jobs to make failures clear and to allow the independent checks to run concurrently.
 
