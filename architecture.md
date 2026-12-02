@@ -1,4 +1,3 @@
-
 # CI/CD Pipeline Architecture
 
 ## Workflow
@@ -32,4 +31,7 @@ flowchart TD
 - Deployment runs only after all checks pass and code reaches main.
 - Production deployment uses GitHub Environment protection.
 - A simulated deployment is sufficient for this assignment.
+
+```
+
 ```
