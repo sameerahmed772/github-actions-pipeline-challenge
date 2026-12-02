@@ -51,6 +51,7 @@ github-actions-pipeline-challenge/
 │   │   └── database.test.ts
 │   ├── Dockerfile
 │   └── tsconfig.json
+├── pipeline-architecture.drawio
 ├── architecture.md
 ├── decisions.md
 ├── scenario-answers.md
@@ -231,11 +232,13 @@ The workflow uses `actions/setup-node` with `cache: npm` to cache downloaded npm
 
 The Docker images are built but are not pushed to a container registry. The deployment step is a simulation, not a real cloud deployment.
 
-## 9. Additional Assignment Documentation
+## 9. Assignment Deliverables
 
-- [Pipeline Architecture](architecture.md)
+- [Editable pipeline diagram (Draw.io)](pipeline-architecture.drawio)
+- [Pipeline Architecture and Flow](architecture.md)
 - [Design Decisions and Explanations](decisions.md)
 - [Scenario Answers](scenario-answers.md)
+- [GitHub Actions Workflow](.github/workflows/ci-cd.yml)
 
 ## 10. Notes
 
